@@ -23,9 +23,13 @@ Steam 的「针对此游戏关闭叠加界面」对《命运2》**不能**阻止
 5. **按需提权**：主程序以普通权限运行（保证 Steam 与游戏不以管理员身份启动），仅 ACL 变更通过 `ShellExecuteEx("runas")` 拉起同 exe 的提权子进程完成。
 6. **中文/英文自动兜底**：检测系统 UI 语言与中文字体，中文环境显示中文，无中文字库的英文 Windows 自动切换英文，避免乱码方块。
 
+## 下载
+
+成品可执行文件请在 **[Releases](https://github.com/jan0107/D2steam/releases/latest)** 页面下载最新版的 `D2steam.exe`（本仓库不直接存放编译产物，只保留源码）。也可按下方说明自行从源码构建。
+
 ## 使用方法
 
-1. 把 `D2steam.exe` 放到《命运2》安装目录（与 `destiny2launcher.exe` 同目录）。
+1. 从 [Releases](https://github.com/jan0107/D2steam/releases/latest) 下载 `D2steam.exe`，放到《命运2》安装目录（与 `destiny2launcher.exe` 同目录）。
 2. Steam → 库 → 右键《命运2》→ 属性 → 通用 → **启动选项**，填入：
 
 ```text
