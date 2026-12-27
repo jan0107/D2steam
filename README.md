@@ -44,6 +44,25 @@ Steam 的「针对此游戏关闭叠加界面」对《命运2》**不能**阻止
 
 3. 正常从 Steam 启动游戏即可。启动与退出时会短暂居中显示一个进度窗口，成功后自动关闭；若启动或权限还原失败，窗口会驻留并恢复关闭按钮以便排错。
 
+## 如何彻底清理原版 D2SteamFix（换用 D2steam 前必做）
+
+原版 `steamfix` 是**有状态**的：它把原始 ACL 备份到 `steamfix.dat`，靠 DLL 身份校验来恢复。一旦 Steam 更新替换了 `GameOverlayRenderer*.dll`，就会出现 `renderer identity changed` / `helper exit code=16` 导致恢复失败；此时 DLL 上的「拒绝执行」权限会一直留着，覆盖层起不来，甚至 Steam 修复也报 `Access is denied`（增量更新还会因清单记录而跳过补回 DLL）。所以换用 D2steam 前，请按下面四步清干净：
+
+1. **删除启动项**：Steam → 库 → 右键《命运2》→ 属性 → 通用 → **启动选项**，删掉所有包含 `steamfix` 的参数；可直接替换为 `"<命运2安装目录>\D2steam.exe" %command%`。
+2. **删除旧文件**：到《命运2》安装目录删掉 `steamfix.exe`、`steamfix.dat`、`steamfix.log`（如存在）。
+3. **清理残留的拒绝执行权限**：以管理员身份打开「命令提示符」，执行（Steam 路径按实际安装位置替换）：
+
+   ```bat
+   icacls "C:\Program Files (x86)\Steam\GameOverlayRenderer64.dll" /remove:d "%USERNAME%"
+   icacls "C:\Program Files (x86)\Steam\GameOverlayRenderer.dll" /remove:d "%USERNAME%"
+   ```
+
+   > 也可图形操作：右键 DLL → 属性 → 安全 → 高级 → 删除针对你账号、权限为「拒绝 / 执行」的那一条 ACE。
+   > 若 DLL 本身缺失或损坏，再执行 Steam → 帮助 → **检查 Steam 客户端文件完整性** 补回（建议先做完第 3 步再校验，否则残留 DENY 可能让修复报 `Access is denied`）。
+4. **完全退出并重启 Steam**，进游戏按 `Shift+Tab` 确认覆盖层恢复正常，再按上面的用法启用 D2steam。
+
+D2steam 不依赖 `steamfix.dat`，无需第 3 步的手动恢复：它每次启动先清掉自己加过的残留保护，退出时精确删除那一条 DENY ACE，Steam 更新 DLL 也不会失配。
+
 ## 从源码构建
 
 需要 Windows + Python 3.13 + PyInstaller：
@@ -73,3 +92,5 @@ python -m PyInstaller --noconfirm --clean spec/D2steam.spec
 D2steam is a stateless, self-healing Steam overlay blocker for Destiny 2, based on the original technique of **[d2checkpoint-com/D2SteamFix](https://github.com/d2checkpoint-com/D2SteamFix)** (original author credited above). It applies an exact `DENY EXECUTE` ACE for the current user on `GameOverlayRenderer*.dll` to prevent overlay injection without deleting any Steam files, self-heals on every launch, aborts with precise diagnostics on failure (fail-closed), and tracks the whole process tree with a Job Object.
 
 Licensed under **PolyForm Noncommercial License 1.0.0** — free for personal/noncommercial use, **no resale or commercial use**. See [LICENSE](LICENSE).
+
+**Migrating from the original D2SteamFix?** Remove any `steamfix` launch option and `steamfix.exe`/`steamfix.dat`/`steamfix.log` from the game folder, then clear leftover Deny-Execute ACEs with `icacls "C:\Program Files (x86)\Steam\GameOverlayRenderer64.dll" /remove:d "%USERNAME%"` (and the 32-bit DLL), verify Steam file integrity if the DLLs are missing, and restart Steam. See the Chinese section above for details.
